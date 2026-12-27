@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maddy’s 2027</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17204a">
+<meta name="claude:search" content="Datemark is a year planner calendar. Create your own event types, select a day and name the event. Each day shows color-coded two-letter codes across all twelve months.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f7;--card:#fff;--ink:#17204a;--mute:#656d8c;--line:#d9deeb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f142b;--card:#181f3d;--ink:#eef0fa;--mute:#9da5c4;--line:#2d365c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f142b;--card:#181f3d;--ink:#eef0fa;--mute:#9da5c4;--line:#2d365c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:500 15px "Bricolage Grotesque",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:1100px;margin:auto}
+h1{font-size:44px;font-weight:800;margin:0}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;padding:0 12px}
+button{cursor:pointer}button:disabled{opacity:.5}
+#legend{display:flex;flex-wrap:wrap;gap:6px;max-width:700px;margin:8px auto 12px;font-size:11px;line-height:1.2}
+#legend>button{flex:1 1 68px;min-width:0;overflow-wrap:anywhere}
+#newtype{display:block;width:100%;max-width:700px;margin:12px auto 0;font-weight:800;border-style:dashed}
+#tname{width:100%}
+#tcolor{width:72px;padding:4px}
+#tadd{width:100%;background:var(--ink);color:var(--card);font-weight:800}
+#terr{color:#d1453b}
+dialog{max-height:85%;overflow-y:auto}
+#legend>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:var(--card);border-radius:10px;padding:8px 4px}
+#legend .tag{font-size:13px;line-height:22px;padding:0 8px}
+#err{color:#d1453b;margin:8px 0 0}
+.tag{display:inline-block;white-space:nowrap;flex-shrink:0;color:#fff;border-radius:4px;font-size:10px;font-weight:800;line-height:14px;padding:0 3px}
+#note{max-width:1100px;margin:8px auto;color:var(--mute);font-size:13px}
+#year{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;max-width:1100px;margin:auto}
+section{background:var(--card);border-radius:14px;padding:10px}
+h2{margin:2px 4px 8px;font-size:20px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.dow{text-align:center;color:var(--mute);font-size:11px}
+.day{min-height:54px;padding:2px;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;font-size:13px}
+.day.today{border:2px solid var(--ink)}
+.day .tag{width:100%;padding:0;white-space:nowrap;overflow:hidden}
+.day{justify-content:flex-start}
+#range[hidden]{display:none}
+dialog{border:0;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);width:100%;max-width:480px;margin:auto auto 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:#0007}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.row span:nth-child(2){flex:1;overflow-wrap:anywhere}
+#types{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#types button{display:flex;gap:8px;align-items:center;text-align:left}
+#types button[aria-pressed=true]{border:2px solid var(--ink)}
+#name{width:100%;margin-bottom:8px}
+#add{width:100%;background:var(--ink);color:var(--card);font-weight:800}
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+@supports(animation-timing-function:linear(0,1)){:root{--spring:linear(0,.035 2.1%,.281 6.7%,.723 12.9%,.938 16.7%,1.077 20%,1.149 24.3%,1.163 27%,1.129 32.8%,1.051 39.6%,.991 47%,.974 53.8%,.997 69.8%,1.004 83.8%,1)}}
+@media(prefers-reduced-motion:no-preference){
+button{transition:scale .5s var(--spring)}button:active{scale:.92}
+.intro header{animation:rise .7s var(--spring) backwards}
+.intro section{animation:rise .8s var(--spring) backwards;animation-delay:calc(var(--i)*70ms + 150ms)}
+.intro #legend>button{animation:pop .7s var(--spring) backwards;animation-delay:calc(var(--i)*35ms)}
+dialog[open]{animation:sheet .7s var(--spring)}
+dialog[open] #types button{animation:pop .6s var(--spring) backwards;animation-delay:calc(var(--i)*30ms + 80ms)}
+#form:not([hidden]){animation:rise .6s var(--spring)}
+#list .row{animation:rise .6s var(--spring)}
+.tag.pop{animation:pop .8s var(--spring)}
+}
+@keyframes rise{from{opacity:0;translate:0 28px}}
+@keyframes pop{from{opacity:0;scale:.5}}
+@keyframes sheet{from{translate:0 100%}}
+#hint{text-align:center;color:var(--mute);font-size:13px;margin:12px 0 0}
+#ename,#esave,#edel{width:100%;margin-bottom:8px}
+#edel,#eyes,#eerr{color:#d1453b}
+</style></head><body>
+<header><button id="prev" aria-label="Previous year">‹</button><h1 id="title"></h1><button id="next" aria-label="Next year">›</button></header>
+<button id="newtype" type="button">+ Add event type</button>
+<p id="hint" hidden>Select an event type to edit it.</p>
+<div id="legend"></div>
+<div id="note" role="status">Loading your events…</div>
+<main id="year"></main>
+<dialog id="tdlg">
+<div class="row"><h2>New event type</h2><button id="tclose" type="button">Close</button></div>
+<input id="tname" placeholder="e.g. Birthday, Party, Hackathon" maxlength="30" aria-label="Type name">
+<label class="row">Color <input type="color" id="tcolor" value="#e0559a"></label>
+<button id="tadd" type="button">Add type</button>
+<p id="terr" role="alert"></p>
+</dialog>
+<dialog id="edlg">
+<div class="row"><h2>Edit type</h2><button id="eclose" type="button">Close</button></div>
+<input id="ename" maxlength="30" aria-label="Type name">
+<button id="esave" type="button">Rename</button>
+<button id="edel" type="button">Remove type</button>
+<div id="econfirm" hidden><p id="emsg"></p><button id="eyes" type="button">Yes, remove</button> <button id="eno" type="button">Keep it</button></div>
+<p id="eerr" role="alert"></p>
+</dialog>
+<dialog id="dlg">
+<div class="row"><h2 id="dtitle"></h2><button id="close">Close</button></div>
+<div id="list"></div>
+<p>What type of event?</p>
+<div id="types"></div>
+<div id="form" hidden><div id="range"><label class="row">Start date <input type="date" id="start"></label><label class="row">End date <input type="date" id="end"></label></div><input id="name" placeholder="Event name" maxlength="120" required aria-label="Event name"><button id="add" type="button">Add event</button></div>
+<p id="err" role="alert"></p>
+</dialog>
+<script>
+const OLD={hack:["Hackathon","#c0392b"],intern:["Internship","#1f6fd1"],research:["Research fellowship","#7b45c4"],conf:["Conference","#0f7f72"],exam:["Exam","#a85b00"],project:["Project","#2f7d32"],travel:["Travel","#8a5a44"],sub:["Submission deadline","#806c00"],bday:["Birthday","#c2327a"],other:["Other","#5d6480"]};
+const T={};
+const single=k=>k=="sub"||k=="bday";
+const nice=d=>new Date(d+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const M="January February March April May June July August September October November December".split(" ");
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const tag=k=>{const s=el("span","tag",T[k][2]);s.style.background=T[k][1];s.style.color=ink(T[k][1]);return s};
+const now=new Date();
+let year=now.getMonth()==11?now.getFullYear()+1:now.getFullYear();
+let events={},sel=null,type=null,store=null,fresh=null,timer;
+function intro(){document.body.classList.add("intro");clearTimeout(timer);timer=setTimeout(()=>document.body.classList.remove("intro"),1800)}
+const key=(y,m,d)=>y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+const on=d=>Object.entries(events).filter(([,e])=>T[e.type]&&(e.type=="bday"?e.date.slice(5)==d.slice(5):e.date<=d&&d<=(e.end||e.date))).sort(([,a],[,b])=>a.date.localeCompare(b.date)||a.type.localeCompare(b.type));
+let sig;
+function ink(c){const n=parseInt(c.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?"#111":"#fff"}
+const custom=()=>Object.entries(events).filter(([,e])=>e.kind=="type").sort(([,a],[,b])=>a.name.localeCompare(b.name));
+// Two-letter codes: the older type keeps the first two letters, a later clash gets another pair.
+function codes(defs){
+  const ids=Object.keys(defs).sort((a,b)=>!OLD[a]-!OLD[b]||a.localeCompare(b)),out={},used=new Set();
+  const letters=n=>Array.from(n.toUpperCase().replace(/[^\p{L}\p{N}]/gu,""));
+  const take=(id,c)=>{out[id]=c;used.add(c)};
+  ids.forEach(id=>{const n=defs[id].name,l=letters(n),c=(l.length?l:Array.from(n)).slice(0,2).join("");if(!used.has(c))take(id,c)});
+  ids.filter(id=>!(id in out)).forEach(id=>{
+    const l=letters(defs[id].name),words=defs[id].name.split(/\s+/).map(w=>letters(w)[0]).filter(Boolean);
+    let c=[words.length>1?words[0]+words[1]:null,...l.slice(2).map(x=>l[0]+x)].find(x=>x&&!used.has(x));
+    for(let n=2;!c;n++)if(!used.has((l[0]||"?")+n))c=(l[0]||"?")+n;
+    take(id,c);
+  });
+  return out;
+}
+function paint(){
+  for(const k in T)delete T[k];
+  const defs={};
+  Object.values(events).forEach(e=>{if(OLD[e.type])defs[e.type]={name:OLD[e.type][0],color:OLD[e.type][1]}});
+  custom().forEach(([id,e])=>defs[id]=e);
+  const code=codes(defs);
+  Object.entries(defs).sort(([,a],[,b])=>a.name.localeCompare(b.name)).forEach(([id,e])=>T[id]=[e.name,e.color,code[id]]);
+  const s=JSON.stringify(T);if(s==sig)return;sig=s;
+  const all=Object.entries(T);$("hint").hidden=!all.length;
+  $("legend").replaceChildren(...all.map(([k,v],i)=>{const l=el("button");l.type="button";l.style.setProperty("--i",i);l.append(tag(k)," "+v[0]);l.onclick=()=>edit(k);return l}));
+  $("types").replaceChildren(...(all.length?all.map(([k,v],i)=>{const b=el("button");b.type="button";b.style.setProperty("--i",i);b.dataset.k=k;b.setAttribute("aria-pressed",k==type);b.append(tag(k),el("span",null,v[0]));b.onclick=()=>pick(k);return b}):[el("p",null,"No event types yet. Close this and select + Add event type.")]));
+}
+let editing;
+const uses=k=>Object.entries(events).filter(([,v])=>v.type==k).map(([id])=>id);
+function edit(k){editing=k;$("ename").value=T[k][0];$("eerr").textContent="";$("econfirm").hidden=true;$("edlg").showModal()}
+function render(){
+  paint();
+  $("title").textContent=year;
+  $("year").replaceChildren(...M.map((n,m)=>{
+    const s=el("section"),g=el("div","grid");s.style.setProperty("--i",m);s.append(el("h2",null,n),g);
+    ["Mo","Tu","We","Th","Fr","Sa","Su"].forEach(d=>g.append(el("div","dow",d)));
+    for(let i=(new Date(year,m,1).getDay()+6)%7;i>0;i--)g.append(el("div"));
+    for(let d=1;d<=new Date(year,m+1,0).getDate();d++){
+      const k=key(year,m,d),ev=on(k),b=el("button","day",d);
+      if(k==key(now.getFullYear(),now.getMonth(),now.getDate()))b.classList.add("today");
+      b.setAttribute("aria-label",d+" "+n+(ev.length?": "+ev.map(([,e])=>T[e.type][0]+" "+e.name).join(", "):""));
+      ev.forEach(([id,e])=>{const t=tag(e.type);if(id==fresh)t.classList.add("pop");b.append(t)});
+      b.onclick=()=>open(k);g.append(b);
+    }
+    return s;
+  }));
+  if(sel)renderList();
+}
+function renderList(){
+  const ev=on(sel);
+  $("list").replaceChildren(...(ev.length?ev.map(([id,e])=>{
+    const r=el("div","row"),b=el("button",null,"Delete");
+    b.onclick=()=>{if(b.textContent=="Delete"){b.textContent="Confirm delete";return}save(id,null)};
+    r.append(tag(e.type),el("span",null,e.name+(e.end&&e.end!=e.date?" ("+nice(e.date)+" to "+nice(e.end)+")":"")),b);return r;
+  }):[el("p",null,"Nothing planned yet.")]));
+}
+function pick(k){type=k;$("err").textContent="";[...$("types").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==k));$("form").hidden=!k;if(!k)return;
+  const one=single(k);$("range").hidden=one;$("start").value=$("end").value=$("end").min=sel;
+  $("name").placeholder=k=="bday"?"Whose birthday?":"Event name";$("name").focus()}
+function open(k){
+  sel=k;pick(null);$("name").value="";
+  $("dtitle").textContent=new Date(k+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long"});
+  renderList();$("dlg").showModal();
+}
+async function save(id,v){
+  $("err").textContent="";
+  if(!store){$("err").textContent="Your events are still loading. Try again in a moment.";return false}
+  try{await store(id,v);return true}catch(e){$("err").textContent="That change didn’t save ("+(e.code||e.message||"unknown error")+"). Please try again.";return false}
+}
+$("newtype").onclick=()=>{$("terr").textContent="";$("tname").value="";$("tdlg").showModal()};
+$("tadd").onclick=async()=>{
+  const name=$("tname").value.trim();$("terr").textContent="";
+  if(!name){$("terr").textContent="Type a name first.";return}
+  if(Object.values(T).some(v=>v[0].toLowerCase()==name.toLowerCase())){$("terr").textContent="You already have a type with that name.";return}
+  $("tadd").disabled=true;
+  if(await save("t"+Date.now().toString(36),{kind:"type",name,color:$("tcolor").value})){$("tname").value="";shut($("tdlg"))}
+  else $("terr").textContent=$("err").textContent;
+  $("tadd").disabled=false;
+};
+$("name").onkeydown=e=>{if(e.key=="Enter")$("add").click()};
+$("add").onclick=async()=>{
+  const name=$("name").value.trim();$("err").textContent="";
+  if(!type)return;
+  if(!name){$("err").textContent="Type a name for the event first.";return}
+  $("add").disabled=true;
+  const v={date:sel,type,name};
+  if(!single(type)){v.date=$("start").value;v.end=$("end").value;if(!v.date||!v.end||v.end<v.date){$("err").textContent="Pick an end date on or after the start date.";$("add").disabled=false;return}}
+  fresh=Date.now().toString(36)+Math.random().toString(36).slice(2,6);setTimeout(()=>fresh=null,1500);
+  if(await save(fresh,v)){$("name").value="";pick(null)}
+  $("add").disabled=false;
+};
+$("start").onchange=()=>{const s=$("start").value;$("end").min=s;if($("end").value<s)$("end").value=s};
+function shut(d){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return d.close();
+  if(d.getAnimations().some(a=>a.id=="shut"))return;
+  const a=d.animate([{translate:"0 0"},{translate:"0 100%"}],{id:"shut",duration:420,easing:"cubic-bezier(.36,-.5,.7,1)",fill:"forwards"});
+  a.onfinish=()=>{d.close();a.cancel()};
+}
+$("esave").onclick=async()=>{
+  const k=editing,name=$("ename").value.trim();$("eerr").textContent="";
+  if(!name){$("eerr").textContent="Type a name first.";return}
+  if(Object.entries(T).some(([id,v])=>id!=k&&v[0].toLowerCase()==name.toLowerCase())){$("eerr").textContent="You already have a type with that name.";return}
+  if(await save(k,{kind:"type",name,color:T[k][1]}))shut($("edlg"));else $("eerr").textContent=$("err").textContent;
+};
+$("edel").onclick=()=>{const n=uses(editing).length;$("emsg").textContent="Remove “"+T[editing][0]+"”?"+(n?" This also deletes "+n+(n==1?" event.":" events."):"");$("econfirm").hidden=false};
+$("eno").onclick=()=>$("econfirm").hidden=true;
+$("eyes").onclick=async()=>{
+  const k=editing;$("eyes").disabled=true;
+  let ok=true;for(const id of uses(k))ok=ok&&await save(id,null);
+  if(ok&&events[k])ok=await save(k,null);
+  $("eyes").disabled=false;
+  if(ok)shut($("edlg"));else $("eerr").textContent=$("err").textContent;
+};
+$("eclose").onclick=()=>shut($("edlg"));
+$("close").onclick=()=>shut($("dlg"));
+$("tclose").onclick=()=>shut($("tdlg"));
+[$("dlg"),$("tdlg"),$("edlg")].forEach(d=>d.oncancel=e=>{e.preventDefault();shut(d)});
+$("dlg").onclose=()=>sel=null;
+$("prev").onclick=()=>{year--;intro();render()};
+$("next").onclick=()=>{year++;intro();render()};
+function useLocal(){
+  try{events=JSON.parse(localStorage.getItem("dayplan"))||{}}catch(e){}
+  store=async(id,v)=>{const n={...events};if(v)n[id]=v;else delete n[id];
+    try{localStorage.setItem("dayplan",JSON.stringify(n))}catch(e){}events=n;render()};
+  $("note").textContent="Select a day to add an event. Saved on this device only.";render();
+}
+intro();render();
+(async()=>{
+  try{
+    const db=window.claude&&await claude.use("db"),user=db&&await claude.use("user");
+    if(!user)return useLocal();
+    const col=db.collection("data/users/"+await user.id());
+    const slow=setTimeout(()=>$("note").textContent="Still loading. Check your connection.",10000);
+    col.onSnapshot(s=>{
+      clearTimeout(slow);events={};s.docs.forEach(d=>events[d.id]=d.data());
+      store=(id,v)=>v?col.doc(id).set(v):col.doc(id).delete();
+      $("note").textContent="Select a day to add an event.";render();
+    },()=>{clearTimeout(slow);useLocal()});
+  }catch(e){useLocal()}
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
